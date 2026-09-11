@@ -1,0 +1,90 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+@import "@ionic/angular/css/palettes/dark.system.css";
+
+/* ---------------------------------------------------------------------------
+ * Estilos compartidos por las páginas
+ * ------------------------------------------------------------------------- */
+
+.cargando {
+  display: flex;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.vacio {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--ion-color-medium);
+}
+
+.nota {
+  margin: 0;
+  padding: 12px 16px 0;
+  font-size: 0.9rem;
+  color: var(--ion-color-medium);
+}
+
+/* Espacio para que el botón flotante no tape el último elemento */
+.lista-con-fab {
+  padding-bottom: 88px;
+}
+
+.formulario {
+  max-width: 720px;
+  margin: 0 auto;
+
+  > ion-input,
+  > ion-select {
+    margin-bottom: 16px;
+  }
+}
+
+.totales {
+  ion-item {
+    --min-height: 36px;
+  }
+
+  ion-item.total {
+    font-size: 1.15rem;
+    font-weight: 700;
+
+    ion-note {
+      color: var(--ion-text-color);
+    }
+  }
+}

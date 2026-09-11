@@ -1,0 +1,18 @@
+# Dependencias (se reinstalan con npm install)
+node_modules/
+
+# Build de Angular/Ionic
+www/
+dist/
+.angular/
+
+# Android / iOS (Capacitor)
+android/app/build/
+android/.gradle/
+android/build/
+ios/App/Pods/
+ios/App/build/
+
+# Variables de entorno / IDE
+.vscode/
+*.log

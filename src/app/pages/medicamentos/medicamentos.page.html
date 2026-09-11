@@ -1,0 +1,91 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Medicamentos</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Buscar por medicamento o proveedor"
+      [debounce]="150"
+      (ionInput)="busqueda.set($event.detail.value ?? '')"
+    ></ion-searchbar>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="soloStockBajo() ? 'bajo' : 'todos'" (ionChange)="soloStockBajo.set($event.detail.value === 'bajo')">
+      <ion-segment-button value="todos">
+        <ion-label>Todos</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="bajo">
+        <ion-label>Stock bajo (≤ {{ stockMinimo }})</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  @if (cargando()) {
+    <div class="cargando"><ion-spinner></ion-spinner></div>
+  } @else {
+    <ion-list class="lista-con-fab">
+      @for (medicamento of visibles(); track medicamento.id_medicamento) {
+        <ion-item>
+          <ion-label>
+            <h2>{{ medicamento.nombre }}</h2>
+            <p>Proveedor: {{ medicamento.proveedor }}</p>
+            <p>
+              Venta: {{ medicamento.precio_venta | currency }}
+              @if (medicamento.precio_compra !== undefined) {
+                · Compra: {{ medicamento.precio_compra | currency }}
+              }
+            </p>
+            <p>
+              <ion-text [color]="medicamento.stock <= stockMinimo ? 'danger' : 'success'">
+                Stock: {{ medicamento.stock }}{{ medicamento.stock <= stockMinimo ? ' (bajo)' : '' }}
+              </ion-text>
+            </p>
+            <p>
+              Lote {{ medicamento.lote }} · Caduca {{ medicamento.fecha_caducidad | date: 'dd/MM/yyyy' }}
+              @if (medicamento.estado_caducidad !== 'vigente') {
+                <ion-text [color]="medicamento.estado_caducidad === 'vencido' ? 'danger' : 'warning'">
+                  ({{ medicamento.estado_caducidad === 'vencido' ? 'vencido' : 'por vencer' }})
+                </ion-text>
+              }
+              @if (medicamento.requiere_receta) {
+                <ion-badge color="tertiary">Requiere receta</ion-badge>
+              }
+            </p>
+          </ion-label>
+          @if (sesion.puede('medicamentos', 'editar')) {
+            <ion-button slot="end" fill="clear" aria-label="Ajustar stock" (click)="ajustarStock(medicamento)">
+              <ion-icon slot="icon-only" name="layers-outline" aria-hidden="true"></ion-icon>
+            </ion-button>
+            <ion-button slot="end" fill="clear" aria-label="Editar medicamento" [routerLink]="[medicamento.id_medicamento]">
+              <ion-icon slot="icon-only" name="create-outline" aria-hidden="true"></ion-icon>
+            </ion-button>
+          }
+          @if (sesion.puede('medicamentos', 'eliminar')) {
+            <ion-button slot="end" fill="clear" color="danger" aria-label="Eliminar medicamento" (click)="eliminar(medicamento)">
+              <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true"></ion-icon>
+            </ion-button>
+          }
+        </ion-item>
+      } @empty {
+        <p class="vacio">No se encontraron medicamentos.</p>
+      }
+    </ion-list>
+  }
+
+  @if (sesion.puede('medicamentos', 'crear')) {
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab-button routerLink="nuevo" aria-label="Nuevo medicamento">
+        <ion-icon name="add" aria-hidden="true"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  }
+</ion-content>

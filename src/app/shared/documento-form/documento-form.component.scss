@@ -1,0 +1,37 @@
+.titulo-seccion {
+  margin: 8px 0 12px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.linea {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.15);
+  border-radius: 12px;
+}
+
+.campos {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.medicamento {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.cantidad {
+  flex: 0 0 110px;
+}
+
+.detalle-linea {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: var(--ion-color-medium);
+}
+
+.impuesto {
+  margin-top: 16px;
+}
