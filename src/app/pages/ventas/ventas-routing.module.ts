@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
 import { authGuard } from '../../core/guards/auth.guard';
+import { reglaVentasGuard } from '../../core/guards/regla-ventas.guard';
 import { VentaDetallePage } from './venta-detalle/venta-detalle.page';
 import { VentaFormPage } from './venta-form/venta-form.page';
 import { VentasPage } from './ventas.page';
@@ -11,7 +12,7 @@ const routes: Routes = [
   {
     path: 'nueva',
     component: VentaFormPage,
-    canActivate: [authGuard],
+    canActivate: [authGuard, reglaVentasGuard],
     data: { recurso: 'ventas', accion: 'crear' },
   },
   { path: ':id', component: VentaDetallePage },

@@ -19,6 +19,17 @@
     <ion-refresher-content></ion-refresher-content>
   </ion-refresher>
 
+  @if (!contexto.ventas().permitido) {
+    <ion-item color="warning" lines="none" role="status">
+      <ion-icon slot="start" name="alert-circle-outline" aria-hidden="true"></ion-icon>
+      <ion-label class="ion-text-wrap">
+        <h3>Nueva venta no disponible</h3>
+        <p>{{ contexto.ventas().motivo }}</p>
+      </ion-label>
+      <ion-button slot="end" fill="outline" size="small" routerLink="/contexto">Ver contexto</ion-button>
+    </ion-item>
+  }
+
   @if (!sesion.puede('finanzas')) {
     <p class="nota">Se muestran las ventas que tú registraste.</p>
   }
@@ -46,7 +57,7 @@
 
   @if (sesion.puede('ventas', 'crear')) {
     <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-      <ion-fab-button routerLink="nueva" aria-label="Nueva venta">
+      <ion-fab-button routerLink="nueva" aria-label="Nueva venta" [disabled]="!contexto.ventas().permitido">
         <ion-icon name="add" aria-hidden="true"></ion-icon>
       </ion-fab-button>
     </ion-fab>

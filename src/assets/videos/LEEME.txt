@@ -1,0 +1,12 @@
+Coloca aqui tus videos (.mp4) con estos nombres, o cambia los nombres en src/app/core/videos.ts:
+
+intro.mp4          -> se reproduce al abrir la app, antes del login
+inicio.mp4
+ventas.mp4
+cotizaciones.mp4
+clientes.mp4
+medicamentos.mp4
+proveedores.mp4
+finanzas.mp4
+usuarios.mp4
+roles.mp4

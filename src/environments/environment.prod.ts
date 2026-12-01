@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
   // URL pública de la API PHP
-  apiUrl: 'http://localhost/movil_api',
+  apiUrl: 'http://10.11.1.38/movil_api',
 };

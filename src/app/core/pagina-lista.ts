@@ -1,7 +1,8 @@
-import { computed, inject, signal } from '@angular/core';
+import { computed, effect, inject, signal, untracked } from '@angular/core';
 import type { RefresherEventDetail, ViewWillEnter } from '@ionic/angular';
 
 import { SesionService } from './services/sesion.service';
+import { SincronizacionService } from './services/sincronizacion.service';
 import { UiService } from './services/ui.service';
 import { filtrar } from './utils';
 
@@ -12,6 +13,7 @@ import { filtrar } from './utils';
 export abstract class PaginaLista<T> implements ViewWillEnter {
   protected readonly ui = inject(UiService);
   protected readonly sesion = inject(SesionService);
+  private readonly sincronizacion = inject(SincronizacionService);
 
   protected readonly registros = signal<T[]>([]);
   protected readonly cargando = signal(true);
@@ -19,6 +21,19 @@ export abstract class PaginaLista<T> implements ViewWillEnter {
   protected readonly filtrados = computed(() =>
     filtrar(this.registros(), this.busqueda(), (registro) => this.textoBusqueda(registro)),
   );
+
+  constructor() {
+    // Cuando una sincronización envía cambios, la lista se actualiza sola
+    let primera = true;
+    effect(() => {
+      this.sincronizacion.ciclos();
+      if (primera) {
+        primera = false;
+        return;
+      }
+      untracked(() => void this.cargar());
+    });
+  }
 
   protected abstract listar(): Promise<T[]>;
 

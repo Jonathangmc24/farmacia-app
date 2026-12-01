@@ -43,4 +43,8 @@ export const MENU: OpcionMenu[] = [
     recurso: 'usuarios',
   },
   { titulo: 'Puestos de trabajo', descripcion: 'Roles del sistema', url: '/roles', icono: 'id-card-outline', recurso: 'roles' },
+  { titulo: 'Sincronización', descripcion: 'Cambios hechos sin conexión', url: '/sincronizacion', icono: 'sync-outline' },
+  { titulo: 'Ubicación', descripcion: 'Geolocalización y reparto', url: '/ubicacion', icono: 'location-outline' },
+  { titulo: 'Sensores', descripcion: 'Movimiento, batería y vibración', url: '/sensores', icono: 'speedometer-outline' },
+  { titulo: 'Contexto', descripcion: 'Reglas según ubicación, conexión y hora', url: '/contexto', icono: 'git-branch-outline' },
 ];

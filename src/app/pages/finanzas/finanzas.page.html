@@ -141,6 +141,65 @@
           </ion-card>
         </ion-col>
       </ion-row>
+
+      <ion-row>
+        <ion-col size="12" size-md="6">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-subtitle>Gráfica · toca una barra para ver el detalle</ion-card-subtitle>
+              <ion-card-title>Medicamentos más vendidos</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              @for (medicamento of datos.mas_vendidos; track medicamento.id_medicamento) {
+                <button
+                  type="button"
+                  class="barra-fila"
+                  [class.activa]="seleccionado() === medicamento.id_medicamento"
+                  (click)="seleccionar(medicamento.id_medicamento)"
+                >
+                  <span class="barra-nombre">{{ medicamento.nombre }}</span>
+                  <span class="barra-pista">
+                    <span class="barra" [style.width.%]="porcentaje(medicamento.unidades, maximoUnidades(datos))"></span>
+                  </span>
+                  <span class="barra-valor">{{ medicamento.unidades }}</span>
+                </button>
+                @if (seleccionado() === medicamento.id_medicamento) {
+                  <p class="detalle-barra">
+                    {{ medicamento.nombre }}: {{ medicamento.unidades }} unidades vendidas · {{ medicamento.importe | currency }}
+                  </p>
+                }
+              } @empty {
+                <p>Aún no hay ventas para graficar.</p>
+              }
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+
+        <ion-col size="12" size-md="6">
+          <ion-card>
+            <ion-card-header>
+              <ion-card-subtitle>Gráfica</ion-card-subtitle>
+              <ion-card-title>Valor del inventario</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <div class="barra-fila fija">
+                <span class="barra-nombre">A costo</span>
+                <span class="barra-pista">
+                  <span class="barra costo" [style.width.%]="porcentaje(datos.inventario.valor_costo, datos.inventario.valor_venta)"></span>
+                </span>
+                <span class="barra-valor">{{ datos.inventario.valor_costo | currency }}</span>
+              </div>
+              <div class="barra-fila fija">
+                <span class="barra-nombre">A precio de venta</span>
+                <span class="barra-pista">
+                  <span class="barra venta" [style.width.%]="porcentaje(datos.inventario.valor_venta, datos.inventario.valor_venta)"></span>
+                </span>
+                <span class="barra-valor">{{ datos.inventario.valor_venta | currency }}</span>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        </ion-col>
+      </ion-row>
     </ion-grid>
   } @else if (cargando()) {
     <div class="cargando"><ion-spinner></ion-spinner></div>

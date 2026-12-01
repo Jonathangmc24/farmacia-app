@@ -1,0 +1,213 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Contexto</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- ========== Contexto actual ========== -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Variables de contexto</ion-card-subtitle>
+      <ion-card-title>
+        Contexto actual
+        @if (simulando()) { <ion-chip color="warning">simulado</ion-chip> }
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="none">
+        <ion-item>
+          <ion-label>Conexión</ion-label>
+          <ion-note slot="end" [color]="c().enLinea ? 'success' : 'danger'">{{ c().enLinea ? 'En línea' : 'Sin conexión' }}</ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>Zona (ubicación)</ion-label>
+          <ion-note slot="end" class="ion-text-wrap">{{ textoZona() }}</ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>Batería</ion-label>
+          <ion-note slot="end">
+            {{ c().bateria === null ? 'sin datos' : c().bateria + ' %' }}{{ c().cargando ? ' · cargando' : '' }}
+          </ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>Hora</ion-label>
+          <ion-note slot="end">{{ horaTexto() }}</ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>Puesto del usuario</ion-label>
+          <ion-note slot="end">{{ c().rol ?? 'sin sesión' }}</ion-note>
+        </ion-item>
+      </ion-list>
+      <ion-button fill="outline" size="small" [disabled]="ubicacion.obteniendo()" (click)="contexto.actualizarUbicacion()">
+        <ion-icon slot="start" name="location-outline" aria-hidden="true"></ion-icon>
+        {{ ubicacion.obteniendo() ? 'Buscando…' : 'Actualizar ubicación' }}
+      </ion-button>
+      @if (ubicacion.error(); as mensaje) {
+        <p class="error" role="alert">{{ mensaje }}</p>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <!-- ========== Reglas ========== -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Si… entonces…</ion-card-subtitle>
+      <ion-card-title>Reglas de decisión</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      @if (!contexto.reglasActivas()) {
+        <p class="aviso">Las reglas están desactivadas: la app se comporta igual en cualquier contexto.</p>
+      }
+
+      <div class="regla">
+        <h3><ion-chip color="primary">R1</ion-chip> {{ reglas[0].nombre }}</h3>
+        <p class="condicion"><strong>Si</strong> {{ reglas[0].condicion }}</p>
+        <p class="condicion"><strong>Entonces</strong> {{ reglas[0].efecto }}</p>
+        <ion-chip [color]="d().r1Ventas.permitido ? 'success' : 'danger'">{{ d().r1Ventas.permitido ? 'Ventas habilitadas' : 'Ventas bloqueadas' }}</ion-chip>
+        <p class="motivo">{{ d().r1Ventas.motivo }}</p>
+      </div>
+
+      <div class="regla">
+        <h3><ion-chip color="primary">R2</ion-chip> {{ reglas[1].nombre }}</h3>
+        <p class="condicion"><strong>Si</strong> {{ reglas[1].condicion }}</p>
+        <p class="condicion"><strong>Entonces</strong> {{ reglas[1].efecto }}</p>
+        <ion-chip [color]="d().r2Ahorro.activo ? 'warning' : 'success'">{{ d().r2Ahorro.activo ? 'Modo ahorro activo' : 'Modo ahorro inactivo' }}</ion-chip>
+        <p class="motivo">{{ d().r2Ahorro.motivo }}</p>
+      </div>
+
+      <div class="regla">
+        <h3><ion-chip color="primary">R3</ion-chip> {{ reglas[2].nombre }}</h3>
+        <p class="condicion"><strong>Si</strong> {{ reglas[2].condicion }}</p>
+        <p class="condicion"><strong>Entonces</strong> {{ reglas[2].efecto }}</p>
+        <ion-chip [color]="d().r3Tema.tema === 'oscuro' ? 'dark' : 'medium'">Tema {{ d().r3Tema.tema }}</ion-chip>
+        <p class="motivo">{{ d().r3Tema.motivo }}</p>
+      </div>
+
+      <div class="regla">
+        <h3><ion-chip color="primary">R4</ion-chip> {{ reglas[3].nombre }}</h3>
+        <p class="condicion"><strong>Si</strong> {{ reglas[3].condicion }}</p>
+        <p class="condicion"><strong>Entonces</strong> {{ reglas[3].efecto }}</p>
+        <ion-chip [color]="d().r4Llegada.sincronizar ? 'success' : 'medium'">{{ d().r4Llegada.sincronizar ? 'Condición cumplida' : 'Condición no cumplida' }}</ion-chip>
+        <p class="motivo">{{ d().r4Llegada.motivo }}</p>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- ========== Configuración ========== -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Ajustes</ion-card-subtitle>
+      <ion-card-title>Configuración de las reglas</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-toggle [checked]="contexto.reglasActivas()" (ionChange)="contexto.alternarReglas($any($event).detail.checked)">
+          Aplicar las reglas de contexto
+        </ion-toggle>
+      </ion-item>
+      <ion-item>
+        <ion-input
+          type="number"
+          min="20"
+          step="10"
+          label="Radio de la zona de la farmacia (m)"
+          labelPlacement="floating"
+          [value]="contexto.radioZonaM()"
+          (ionChange)="contexto.cambiarRadio($any($event).detail.value)"
+        ></ion-input>
+      </ion-item>
+      @if (!ubicacion.sucursal()) {
+        <p class="aviso">
+          Para que la zona funcione, define dónde está la farmacia en <a routerLink="/ubicacion">Ubicación</a>
+          («Usar mi ubicación actual como la farmacia»).
+        </p>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <!-- ========== Simulador ========== -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Para pruebas y demostraciones</ion-card-subtitle>
+      <ion-card-title>Simulador de contexto</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-toggle [checked]="simulando()" (ionChange)="activarSimulacion($any($event).detail.checked)">Simular el contexto</ion-toggle>
+      </ion-item>
+      @if (simulando()) {
+        <ion-item>
+          <ion-select label="Conexión" labelPlacement="stacked" interface="popover" [value]="valorSimulado('enLinea')" (ionChange)="simular('enLinea', $any($event).detail.value)">
+            <ion-select-option value="real">Real</ion-select-option>
+            <ion-select-option value="si">En línea</ion-select-option>
+            <ion-select-option value="no">Sin conexión</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-item>
+          <ion-select label="Zona" labelPlacement="stacked" interface="popover" [value]="valorSimulado('zona')" (ionChange)="simular('zona', $any($event).detail.value)">
+            <ion-select-option value="real">Real</ion-select-option>
+            <ion-select-option value="dentro">Dentro de la farmacia</ion-select-option>
+            <ion-select-option value="fuera">Fuera de la farmacia</ion-select-option>
+            <ion-select-option value="desconocida">Ubicación sin verificar</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-item>
+          <ion-select label="Batería" labelPlacement="stacked" interface="popover" [value]="valorSimulado('bateria')" (ionChange)="simular('bateria', $any($event).detail.value)">
+            <ion-select-option value="real">Real</ion-select-option>
+            <ion-select-option value="10">10 % (baja)</ion-select-option>
+            <ion-select-option value="50">50 %</ion-select-option>
+            <ion-select-option value="95">95 %</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-item>
+          <ion-select label="Hora" labelPlacement="stacked" interface="popover" [value]="valorSimulado('hora')" (ionChange)="simular('hora', $any($event).detail.value)">
+            <ion-select-option value="real">Real</ion-select-option>
+            <ion-select-option value="10">10:00 h (día)</ion-select-option>
+            <ion-select-option value="15">15:00 h (día)</ion-select-option>
+            <ion-select-option value="21">21:00 h (noche)</ion-select-option>
+            <ion-select-option value="3">03:00 h (madrugada)</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <ion-item>
+          <ion-select label="Puesto" labelPlacement="stacked" interface="popover" [value]="valorSimulado('rol')" (ionChange)="simular('rol', $any($event).detail.value)">
+            <ion-select-option value="real">Real</ion-select-option>
+            <ion-select-option value="Administrador">Administrador</ion-select-option>
+            <ion-select-option value="Empleado">Empleado</ion-select-option>
+            <ion-select-option value="Almacenista">Almacenista</ion-select-option>
+          </ion-select>
+        </ion-item>
+        <p class="aviso">
+          Lo simulado solo afecta a las reglas (ventas, ahorro, tema y llegada); las peticiones a la API siguen usando la
+          conexión real.
+        </p>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <!-- ========== Bitácora ========== -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Evidencia de las pruebas</ion-card-subtitle>
+      <ion-card-title>Bitácora de decisiones</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="full">
+        @for (e of contexto.eventos(); track $index) {
+          <ion-item>
+            <ion-chip slot="start" color="primary">{{ e.regla }}</ion-chip>
+            <ion-label class="ion-text-wrap">
+              <h3>{{ e.texto }}</h3>
+              <p>{{ e.fecha | date: 'dd/MM/yyyy HH:mm:ss' }}</p>
+            </ion-label>
+          </ion-item>
+        } @empty {
+          <p class="aviso">Todavía no hay cambios. Cambia el contexto (con el simulador o moviéndote) y aparecerán aquí.</p>
+        }
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

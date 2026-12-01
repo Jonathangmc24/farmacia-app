@@ -1,6 +1,8 @@
 export type EstadoCaducidad = 'vigente' | 'por_vencer' | 'vencido';
 
 export interface Medicamento {
+  /** true: creado o modificado sin conexión y aún sin sincronizar */
+  pendiente?: boolean;
   id_medicamento: number;
   nombre: string;
   lote: string;

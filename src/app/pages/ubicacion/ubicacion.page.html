@@ -1,0 +1,148 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Ubicación</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Permiso de ubicación</ion-card-subtitle>
+      <ion-card-title>
+        <ion-chip [color]="colorPermiso()">{{ textoPermiso() }}</ion-chip>
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <p>
+        La app usa tu ubicación para mostrarte tus coordenadas y calcular la distancia a la farmacia y si estás dentro
+        del radio de reparto a domicilio. Solo se lee cuando lo pides y no se envía a ningún servidor.
+      </p>
+      <ion-button expand="block" [disabled]="ubicacion.obteniendo()" (click)="ubicacion.obtener()">
+        <ion-icon slot="start" name="location-outline" aria-hidden="true"></ion-icon>
+        {{ ubicacion.obteniendo() ? 'Buscando tu ubicación…' : 'Obtener mi ubicación' }}
+      </ion-button>
+      <ion-button expand="block" fill="outline" [disabled]="ubicacion.obteniendo()" (click)="ubicacion.alternarSeguimiento()">
+        <ion-icon slot="start" name="navigate-outline" aria-hidden="true"></ion-icon>
+        {{ ubicacion.siguiendo() ? 'Detener seguimiento en vivo' : 'Seguimiento en vivo' }}
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  @if (ubicacion.error(); as mensaje) {
+    <ion-card color="danger" role="alert">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+          No se pudo obtener la ubicación
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>{{ mensaje }}</p>
+        <ion-button fill="outline" color="light" (click)="ubicacion.obtener()">Reintentar</ion-button>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  @if (ubicacion.posicion(); as pos) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-subtitle>{{ ubicacion.siguiendo() ? 'Actualizándose en vivo' : 'Última lectura' }}</ion-card-subtitle>
+        <ion-card-title>Coordenadas</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list lines="none">
+          <ion-item>
+            <ion-label>Latitud</ion-label>
+            <ion-note slot="end">{{ pos.latitud | number: '1.6-6' }}°</ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Longitud</ion-label>
+            <ion-note slot="end">{{ pos.longitud | number: '1.6-6' }}°</ion-note>
+          </ion-item>
+          <ion-item>
+            <ion-label>Precisión</ion-label>
+            <ion-note slot="end">± {{ pos.precision | number: '1.0-0' }} m</ion-note>
+          </ion-item>
+          @if (pos.altitud !== null) {
+            <ion-item>
+              <ion-label>Altitud</ion-label>
+              <ion-note slot="end">{{ pos.altitud | number: '1.0-0' }} m</ion-note>
+            </ion-item>
+          }
+          <ion-item>
+            <ion-label>Hora de la lectura</ion-label>
+            <ion-note slot="end">{{ pos.marcaTiempo | date: 'dd/MM/yyyy HH:mm:ss' }}</ion-note>
+          </ion-item>
+        </ion-list>
+        <ion-button fill="outline" size="small" (click)="copiar()">
+          <ion-icon slot="start" name="copy-outline" aria-hidden="true"></ion-icon>
+          Copiar coordenadas
+        </ion-button>
+        <ion-button fill="outline" size="small" [href]="enlaceMapas()" target="_blank" rel="noopener">
+          <ion-icon slot="start" name="map-outline" aria-hidden="true"></ion-icon>
+          Abrir en mapas
+        </ion-button>
+
+        @if (conexion.enLinea() && mapaUrl(); as mapa) {
+          <iframe class="mapa" [src]="mapa" title="Mapa con tu ubicación" loading="lazy"></iframe>
+        } @else {
+          <p class="sin-mapa">El mapa necesita conexión a Internet; las coordenadas se siguen mostrando.</p>
+        }
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Función basada en ubicación</ion-card-subtitle>
+      <ion-card-title>Reparto a domicilio</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      @if (ubicacion.sucursal(); as sucursal) {
+        <p>
+          Farmacia ubicada en {{ sucursal.latitud | number: '1.5-5' }}°, {{ sucursal.longitud | number: '1.5-5' }}°.
+        </p>
+        <ion-item>
+          <ion-input
+            type="number"
+            min="0.5"
+            step="0.5"
+            label="Radio de reparto (km)"
+            labelPlacement="floating"
+            [value]="ubicacion.radioKm()"
+            (ionChange)="ubicacion.cambiarRadio($any($event).detail.value)"
+          ></ion-input>
+        </ion-item>
+
+        @if (ubicacion.distanciaM() !== null) {
+          <p class="resultado">
+            Estás a <strong>{{ distanciaTexto() }}</strong> de la farmacia.
+          </p>
+          <ion-chip [color]="ubicacion.dentroDelRadio() ? 'success' : 'warning'">
+            {{ ubicacion.dentroDelRadio() ? 'Dentro del radio de reparto' : 'Fuera del radio de reparto' }}
+          </ion-chip>
+        } @else {
+          <p>Obtén tu ubicación para calcular la distancia a la farmacia.</p>
+        }
+        <div>
+          <ion-button fill="clear" size="small" color="danger" (click)="ubicacion.quitarSucursal()">Quitar ubicación de la farmacia</ion-button>
+        </div>
+      } @else {
+        <p>
+          Para calcular distancias, indica dónde está la farmacia: ve al local, obtén tu ubicación y úsala como la
+          ubicación de la farmacia.
+        </p>
+        <ion-button [disabled]="!ubicacion.posicion()" (click)="ubicacion.fijarSucursal()">
+          <ion-icon slot="start" name="location-outline" aria-hidden="true"></ion-icon>
+          Usar mi ubicación actual como la farmacia
+        </ion-button>
+        @if (!ubicacion.posicion()) {
+          <p class="sin-mapa">Primero obtén tu ubicación con el botón de arriba.</p>
+        }
+      }
+    </ion-card-content>
+  </ion-card>
+</ion-content>

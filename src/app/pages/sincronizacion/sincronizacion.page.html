@@ -1,0 +1,77 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Sincronización</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Estado de la conexión</ion-card-subtitle>
+      <ion-card-title>
+        <ion-icon
+          aria-hidden="true"
+          [name]="conexion.sinConexion() ? 'cloud-offline-outline' : 'cloud-done-outline'"
+          [color]="conexion.sinConexion() ? 'danger' : 'success'"
+        ></ion-icon>
+        {{ conexion.sinConexion() ? 'Sin conexión' : 'En línea' }}
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      @if (conexion.sinConexion()) {
+        <p>{{ conexion.motivo() }}. Puedes seguir consultando los datos guardados; la conexión se vuelve a probar sola.</p>
+      }
+      <p>
+        Última sincronización:
+        {{ sync.ultimaSincronizacion() ? (sync.ultimaSincronizacion() | date: 'dd/MM/yyyy HH:mm') : 'todavía ninguna' }}
+      </p>
+      <ion-button expand="block" [disabled]="sync.sincronizando()" (click)="sincronizarAhora()">
+        <ion-icon slot="start" name="sync-outline" aria-hidden="true"></ion-icon>
+        {{ sync.sincronizando() ? 'Sincronizando…' : 'Sincronizar ahora' }}
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-list-header><ion-label>Cambios pendientes ({{ sync.pendientes().length }})</ion-label></ion-list-header>
+  <ion-list>
+    @for (op of sync.pendientes(); track op.id) {
+      <ion-item>
+        <ion-icon slot="start" aria-hidden="true" [name]="op.error ? 'alert-circle-outline' : iconos[op.tipo]" [color]="op.error ? 'danger' : 'medium'"></ion-icon>
+        <ion-label class="ion-text-wrap">
+          <h3>{{ describir(op) }}</h3>
+          <p>{{ op.creada | date: 'dd/MM/yyyy HH:mm' }}</p>
+          @if (op.error) {
+            <p><ion-text color="danger">Rechazado por el servidor: {{ op.error }}</ion-text></p>
+          }
+        </ion-label>
+        @if (op.error) {
+          <ion-button slot="end" fill="clear" size="small" (click)="reintentar(op)">Reintentar</ion-button>
+        }
+        <ion-button slot="end" fill="clear" size="small" color="danger" aria-label="Descartar cambio" (click)="descartar(op)">
+          <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true"></ion-icon>
+        </ion-button>
+      </ion-item>
+    } @empty {
+      <p class="ion-padding ion-text-center">No hay cambios pendientes. Todo está sincronizado.</p>
+    }
+  </ion-list>
+
+  <ion-card>
+    <ion-card-header><ion-card-title>¿Cómo funciona?</ion-card-title></ion-card-header>
+    <ion-card-content>
+      <p>
+        Cada vez que hay conexión, la app guarda una copia de los datos en este dispositivo. Sin conexión puedes
+        consultarlos y, en <strong>Clientes, Proveedores y Medicamentos</strong>, dar de alta, editar y eliminar:
+        los cambios se guardan aquí y se envían solos al volver la conexión.
+      </p>
+      <p>
+        Las <strong>ventas, cotizaciones, usuarios y puestos</strong> requieren conexión, porque el servidor debe
+        validar el stock y los permisos en el momento.
+      </p>
+      <p>Si dos personas cambian lo mismo, prevalece el último cambio que llegue al servidor.</p>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

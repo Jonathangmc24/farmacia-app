@@ -1,8 +1,9 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
 
 import { environment } from '../../../environments/environment';
+import { ConexionService } from './conexion.service';
 import { SesionService } from './sesion.service';
 
 /** Formato de todas las respuestas de la API PHP */
@@ -24,6 +25,11 @@ export class ApiError extends Error {
   ) {
     super(message);
   }
+
+  /** true cuando falló la comunicación (sin red, servidor o MySQL caídos, tiempo agotado), no por un dato inválido */
+  get esFalloDeConexion(): boolean {
+    return this.status === 0 || this.status === 502 || this.status === 503 || this.status === 504;
+  }
 }
 
 /**
@@ -34,6 +40,12 @@ export class ApiError extends Error {
 export class ApiService {
   private readonly sesion = inject(SesionService);
   private readonly router = inject(Router);
+  private readonly conexion = inject(ConexionService);
+
+  /** Peticiones en curso (para la barra de carga) y escrituras en curso (para el aviso "Guardando...") */
+  readonly solicitudes = signal(0);
+  readonly guardando = signal(0);
+
   private readonly http: AxiosInstance = axios.create({
     baseURL: environment.apiUrl,
     headers: { 'Content-Type': 'application/json' },
@@ -77,8 +89,25 @@ export class ApiService {
   }
 
   private async enviar<T>(config: AxiosRequestConfig): Promise<T> {
-    const { data } = await this.http.request<RespuestaApi<T>>(config);
-    return data.data;
+    const escritura = config.method !== 'GET';
+    this.solicitudes.update((n) => n + 1);
+    if (escritura) {
+      this.guardando.update((n) => n + 1);
+    }
+    try {
+      const { data } = await this.http.request<RespuestaApi<T>>(config);
+      this.conexion.reportarServidor(true);
+      return data.data;
+    } catch (error) {
+      // Cualquier respuesta del servidor (aunque sea un error de validación) significa que está disponible
+      this.conexion.reportarServidor(!(error instanceof ApiError && error.esFalloDeConexion));
+      throw error;
+    } finally {
+      this.solicitudes.update((n) => n - 1);
+      if (escritura) {
+        this.guardando.update((n) => n - 1);
+      }
+    }
   }
 
   private convertirError(error: unknown): ApiError {
@@ -97,9 +126,20 @@ export class ApiService {
     if (cuerpo?.message) {
       return new ApiError(cuerpo.message, status, cuerpo.errors);
     }
-    if (!error.response) {
-      return new ApiError('No se pudo conectar con el servidor. Verifica que Apache y MySQL estén encendidos en XAMPP.', 0);
+    if (error.code === 'ECONNABORTED') {
+      return new ApiError('El servidor tardó demasiado en responder. Inténtalo de nuevo en unos segundos.', 0);
     }
-    return new ApiError(`Error inesperado del servidor (${status}).`, status);
+    if (!error.response) {
+      return new ApiError(
+        navigator.onLine
+          ? 'No se pudo conectar con el servidor. Verifica que Apache y MySQL estén encendidos en XAMPP.'
+          : 'Sin conexión a Internet. Revisa tu red e inténtalo de nuevo.',
+        0,
+      );
+    }
+    return new ApiError(
+      status >= 500 ? `El servidor tuvo un problema (error ${status}). Inténtalo más tarde.` : `Error inesperado (${status}).`,
+      status,
+    );
   }
 }

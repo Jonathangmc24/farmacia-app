@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 
 import { Venta } from '../../core/models/venta.model';
 import { PaginaLista } from '../../core/pagina-lista';
+import { ContextoService } from '../../core/services/contexto.service';
 import { VentasService } from '../../core/services/ventas.service';
 
 @Component({
@@ -11,6 +12,7 @@ import { VentasService } from '../../core/services/ventas.service';
 })
 export class VentasPage extends PaginaLista<Venta> {
   private readonly ventasService = inject(VentasService);
+  protected readonly contexto = inject(ContextoService);
 
   protected listar(): Promise<Venta[]> {
     return this.ventasService.listar();

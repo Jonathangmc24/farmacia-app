@@ -21,3 +21,48 @@ ion-item.seleccionado {
     color: var(--ion-color-primary);
   }
 }
+
+.estado {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 20px 8px;
+  font-size: 0.85rem;
+  color: var(--ion-color-success-shade);
+
+  &.sin-conexion {
+    color: var(--ion-color-danger);
+    font-weight: 600;
+  }
+}
+
+.barra-carga {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20000;
+}
+
+/* Franja fija abajo: avisa que no hay conexión o que hay cambios por sincronizar */
+.franja-conexion {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 15000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px));
+  background: var(--ion-color-warning);
+  color: var(--ion-color-warning-contrast);
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &.sin-conexion {
+    background: var(--ion-color-danger);
+    color: var(--ion-color-danger-contrast);
+  }
+}

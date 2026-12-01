@@ -1,0 +1,83 @@
+/* Gráficas de barras animadas */
+.barra-fila {
+  display: grid;
+  grid-template-columns: minmax(80px, 34%) 1fr auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 4px 0;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &.fija {
+    cursor: default;
+  }
+
+  &.activa {
+    background: rgba(var(--ion-color-primary-rgb), 0.12);
+  }
+}
+
+.barra-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.barra-pista {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: rgba(127, 127, 127, 0.2);
+  overflow: hidden;
+}
+
+.barra {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--ion-color-primary), var(--ion-color-tertiary));
+  transform-origin: left center;
+  animation: crecer 0.9s ease-out;
+
+  &.costo {
+    background: linear-gradient(90deg, var(--ion-color-warning), var(--ion-color-danger));
+  }
+
+  &.venta {
+    background: linear-gradient(90deg, var(--ion-color-success), var(--ion-color-secondary));
+  }
+}
+
+.barra-valor {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.detalle-barra {
+  margin: 0 4px 8px;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium-shade);
+}
+
+@keyframes crecer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra {
+    animation: none;
+  }
+}

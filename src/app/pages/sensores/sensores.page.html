@@ -1,0 +1,152 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Sensores</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- ========== Acelerómetro y orientación ========== -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Sensor de movimiento (Capacitor Motion)</ion-card-subtitle>
+      <ion-card-title>Acelerómetro y orientación</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-button expand="block" (click)="alternarLectura()">
+        <ion-icon slot="start" name="pulse-outline" aria-hidden="true"></ion-icon>
+        {{ sensores.leyendo() ? 'Detener lectura' : 'Iniciar lectura de sensores' }}
+      </ion-button>
+
+      @if (sensores.error(); as mensaje) {
+        <p class="aviso error" role="alert">{{ mensaje }}</p>
+      }
+      @if (sensores.leyendo() && sensores.sinDatos()) {
+        <p class="aviso" role="status">
+          No llegan lecturas. Las computadoras normalmente no tienen acelerómetro, y en el teléfono el navegador solo
+          lo permite en páginas seguras (HTTPS). Prueba con la app instalada en el teléfono.
+        </p>
+      }
+
+      @if (sensores.aceleracion(); as a) {
+        <h3>Aceleración con gravedad (m/s²)</h3>
+        @for (e of ejes(); track e.eje) {
+          <div class="eje">
+            <span class="eje-nombre">{{ e.eje }}</span>
+            <span class="eje-pista">
+              <span class="eje-centro"></span>
+              <span class="eje-barra" [style.left.%]="e.izquierda" [style.width.%]="e.ancho"></span>
+            </span>
+            <span class="eje-valor">{{ e.valor | number: '1.2-2' }}</span>
+          </div>
+        }
+        <p class="dato">
+          Fuerza total: <strong>{{ sensores.fuerzaTotal() | number: '1.2-2' }} m/s²</strong>
+          <small>(en reposo ≈ 9.81, la gravedad)</small>
+        </p>
+
+        <h3>Nivel de burbuja</h3>
+        <div class="nivel" [class.nivelado]="nivelNivelado()" aria-label="Nivel de burbuja">
+          <span class="nivel-cruz"></span>
+          <span class="burbuja" [style.left.%]="burbuja().x" [style.top.%]="burbuja().y"></span>
+        </div>
+        <p class="dato">{{ nivelNivelado() ? 'El teléfono está nivelado.' : 'Inclina el teléfono para centrar la burbuja.' }}</p>
+      }
+
+      @if (sensores.orientacion(); as o) {
+        <h3>Orientación (grados)</h3>
+        <ion-list lines="none">
+          <ion-item><ion-label>Alpha (giro sobre el eje Z)</ion-label><ion-note slot="end">{{ o.alpha | number: '1.0-1' }}°</ion-note></ion-item>
+          <ion-item><ion-label>Beta (inclinación adelante/atrás)</ion-label><ion-note slot="end">{{ o.beta | number: '1.0-1' }}°</ion-note></ion-item>
+          <ion-item><ion-label>Gamma (inclinación izquierda/derecha)</ion-label><ion-note slot="end">{{ o.gamma | number: '1.0-1' }}°</ion-note></ion-item>
+        </ion-list>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <!-- ========== Función basada en el sensor: agitar para sincronizar ========== -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Función basada en el acelerómetro</ion-card-subtitle>
+      <ion-card-title>Agitar para sincronizar</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-toggle [checked]="sensores.agitarParaSincronizar()" (ionChange)="sensores.agitarParaSincronizar.set($any($event).detail.checked)">
+          Sincronizar al sacudir el teléfono
+        </ion-toggle>
+      </ion-item>
+      <p>
+        Con la lectura iniciada, sacude el teléfono con fuerza (tres sacudidas rápidas): la app vibra y envía al servidor
+        los cambios pendientes hechos sin conexión.
+      </p>
+      <p class="dato">Sacudidas detectadas: <strong>{{ sensores.sacudidas() }}</strong></p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- ========== Batería ========== -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Información del dispositivo (Capacitor Device)</ion-card-subtitle>
+      <ion-card-title>Batería y modo ahorro</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      @if (ahorro.disponible()) {
+        <p class="dato">
+          Nivel de batería: <strong>{{ ahorro.nivel() }} %</strong>
+          @if (ahorro.cargando() === true) { · cargando } @else if (ahorro.cargando() === false) { · sin cargar }
+        </p>
+        <ion-progress-bar [value]="(ahorro.nivel() ?? 0) / 100" [color]="colorBateria()"></ion-progress-bar>
+      } @else {
+        <p class="aviso">Este dispositivo o navegador no informa el nivel de batería.</p>
+      }
+
+      <h3>Modo ahorro de batería</h3>
+      <ion-segment [value]="ahorro.modo()" (ionChange)="cambiarModo($any($event).detail.value)">
+        <ion-segment-button value="auto"><ion-label>Automático</ion-label></ion-segment-button>
+        <ion-segment-button value="encendido"><ion-label>Encendido</ion-label></ion-segment-button>
+        <ion-segment-button value="apagado"><ion-label>Apagado</ion-label></ion-segment-button>
+      </ion-segment>
+      <p class="dato">
+        Estado:
+        <ion-chip [color]="ahorro.activo() ? 'warning' : 'success'">{{ ahorro.activo() ? 'Modo ahorro activo' : 'Modo ahorro inactivo' }}</ion-chip>
+      </p>
+      <p>
+        En modo automático se activa cuando la batería llega a {{ umbralBateria }} % o menos y no está cargando. Con el
+        ahorro activo se apagan los efectos visuales de los videos, el quitafondo de pantalla verde y los sonidos al
+        teclear.
+      </p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- ========== Vibración ========== -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-subtitle>Respuesta háptica (Capacitor Haptics)</ion-card-subtitle>
+      <ion-card-title>Vibración</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="botones">
+        <ion-button size="small" (click)="vibrar('corta')">Vibrar 300 ms</ion-button>
+        <ion-button size="small" color="success" (click)="vibrar('exito')">Éxito</ion-button>
+        <ion-button size="small" color="warning" (click)="vibrar('alerta')">Alerta</ion-button>
+        <ion-button size="small" color="medium" (click)="vibrar('toque')">Toque</ion-button>
+      </div>
+      <p class="aviso">La vibración solo se siente en el teléfono (en la computadora no hay motor de vibración).</p>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- ========== Explicación ========== -->
+  <ion-card>
+    <ion-card-header><ion-card-title>¿Qué información entrega cada sensor?</ion-card-title></ion-card-header>
+    <ion-card-content>
+      <p><strong>Acelerómetro (evento <code>accel</code>):</strong> cada lectura trae la aceleración en los ejes X, Y y Z en m/s². «Con gravedad» incluye los 9.81 m/s² que siempre actúan sobre el teléfono, por eso en reposo las barras reflejan hacia dónde apunta el suelo y permiten saber la inclinación.</p>
+      <p><strong>Orientación (evento <code>orientation</code>):</strong> ángulos alpha, beta y gamma que indican cómo está girado el teléfono.</p>
+      <p><strong>Sacudida:</strong> se calcula la fuerza del movimiento sin gravedad; si tres golpes superan 12 m/s² en un segundo, se considera una sacudida.</p>
+      <p><strong>Batería (<code>Device.getBatteryInfo</code>):</strong> nivel de 0 a 100 % y si está cargando; se consulta cada 30 segundos.</p>
+      <p><strong>Vibración (Haptics):</strong> hace vibrar el teléfono con distintos patrones.</p>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

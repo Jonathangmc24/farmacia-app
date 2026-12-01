@@ -64,6 +64,26 @@ const routes: Routes = [
     data: { recurso: 'finanzas' },
     loadChildren: () => import('./pages/finanzas/finanzas.module').then((m) => m.FinanzasPageModule),
   },
+  {
+    path: 'sincronizacion',
+    canActivate: [authGuard],
+    loadChildren: () => import('./pages/sincronizacion/sincronizacion.module').then((m) => m.SincronizacionPageModule),
+  },
+  {
+    path: 'ubicacion',
+    canActivate: [authGuard],
+    loadChildren: () => import('./pages/ubicacion/ubicacion.module').then((m) => m.UbicacionPageModule),
+  },
+  {
+    path: 'sensores',
+    canActivate: [authGuard],
+    loadChildren: () => import('./pages/sensores/sensores.module').then((m) => m.SensoresPageModule),
+  },
+  {
+    path: 'contexto',
+    canActivate: [authGuard],
+    loadChildren: () => import('./pages/contexto/contexto.module').then((m) => m.ContextoPageModule),
+  },
   { path: '**', redirectTo: 'inicio' },
 ];
 

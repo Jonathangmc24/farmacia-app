@@ -6,4 +6,5 @@ import { CrudService } from './crud.service';
 @Injectable({ providedIn: 'root' })
 export class ProveedoresService extends CrudService<Proveedor, ProveedorGuardar> {
   protected readonly archivo = 'proveedores.php';
+  protected readonly campoId = 'id_proveedor';
 }

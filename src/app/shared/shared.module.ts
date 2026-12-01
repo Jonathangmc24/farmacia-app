@@ -28,10 +28,12 @@ import {
   IonLabel,
   IonList,
   IonListHeader,
+  IonLoading,
   IonMenu,
   IonMenuButton,
   IonMenuToggle,
   IonNote,
+  IonProgressBar,
   IonRefresher,
   IonRefresherContent,
   IonRouterLink,
@@ -46,11 +48,13 @@ import {
   IonSplitPane,
   IonText,
   IonTitle,
+  IonToggle,
   IonToolbar,
 } from '@ionic/angular';
 
 import { DocumentoFormComponent } from './documento-form/documento-form.component';
 import { DocumentoResumenComponent } from './documento-resumen/documento-resumen.component';
+import { VideoIntroComponent } from './video-intro/video-intro.component';
 
 const IONIC = [
   IonApp,
@@ -78,10 +82,12 @@ const IONIC = [
   IonLabel,
   IonList,
   IonListHeader,
+  IonLoading,
   IonMenu,
   IonMenuButton,
   IonMenuToggle,
   IonNote,
+  IonProgressBar,
   IonRefresher,
   IonRefresherContent,
   IonRouterLink,
@@ -96,6 +102,7 @@ const IONIC = [
   IonSplitPane,
   IonText,
   IonTitle,
+  IonToggle,
   IonToolbar,
 ];
 
@@ -105,8 +112,16 @@ const IONIC = [
  * y los componentes propios reutilizables.
  */
 @NgModule({
-  declarations: [DocumentoFormComponent, DocumentoResumenComponent],
+  declarations: [DocumentoFormComponent, DocumentoResumenComponent, VideoIntroComponent],
   imports: [CommonModule, ReactiveFormsModule, RouterModule, IONIC],
-  exports: [CommonModule, ReactiveFormsModule, RouterModule, IONIC, DocumentoFormComponent, DocumentoResumenComponent],
+  exports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterModule,
+    IONIC,
+    DocumentoFormComponent,
+    DocumentoResumenComponent,
+    VideoIntroComponent,
+  ],
 })
 export class SharedModule {}

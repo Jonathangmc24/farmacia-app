@@ -1,4 +1,9 @@
 <ion-app>
+  @if (api.solicitudes() > 0) {
+    <ion-progress-bar class="barra-carga" type="indeterminate"></ion-progress-bar>
+  }
+  <ion-loading [isOpen]="mostrarGuardando()" message="Guardando…" spinner="crescent" [backdropDismiss]="false"></ion-loading>
+
   <ion-split-pane contentId="contenido-principal" [disabled]="!sesion.usuario()">
     <ion-menu contentId="contenido-principal" [disabled]="!sesion.usuario()">
       <ion-header>
@@ -12,6 +17,13 @@
           <div class="perfil">
             <h2>{{ usuario.nombre }} {{ usuario.apellido }}</h2>
             <ion-note>{{ usuario.rol }}</ion-note>
+          </div>
+          <div class="estado" [class.sin-conexion]="conexion.sinConexion()">
+            <ion-icon [name]="conexion.sinConexion() ? 'cloud-offline-outline' : 'cloud-done-outline'" aria-hidden="true"></ion-icon>
+            <span>{{ conexion.sinConexion() ? conexion.motivo() : 'En línea' }}</span>
+            @if (sync.pendientes().length > 0) {
+              <ion-badge color="warning">{{ sync.pendientes().length }}</ion-badge>
+            }
           </div>
         }
 
@@ -45,4 +57,11 @@
 
     <ion-router-outlet id="contenido-principal"></ion-router-outlet>
   </ion-split-pane>
+  @if (sesion.usuario() && (conexion.sinConexion() || sync.pendientes().length > 0 || sync.sincronizando())) {
+    <div class="franja-conexion" [class.sin-conexion]="conexion.sinConexion()" routerLink="/sincronizacion" role="status">
+      <ion-icon [name]="conexion.sinConexion() ? 'cloud-offline-outline' : 'sync-outline'" aria-hidden="true"></ion-icon>
+      <span>{{ textoEstado() }}</span>
+    </div>
+  }
+  <app-video-intro></app-video-intro>
 </ion-app>

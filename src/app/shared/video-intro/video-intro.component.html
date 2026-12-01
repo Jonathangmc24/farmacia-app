@@ -1,0 +1,90 @@
+@if (videos.actual(); as src) {
+  <div class="velo" [class.cringe]="cringe()">
+    @let v = vista(src);
+    @if (cringe()) {
+      <div class="fondo" aria-hidden="true">
+        <span class="rayos"></span>
+        @for (l of luces; track $index) {
+          <span
+            class="luz"
+            [style.left.%]="l.x"
+            [style.top.%]="l.y"
+            [style.width.vmax]="l.tam"
+            [style.height.vmax]="l.tam"
+            [style.--tono]="l.tono"
+            [style.animation-duration.s]="l.seg"
+          ></span>
+        }
+        @for (e of v?.emojis ?? emojis; track $index) {
+          <span
+            class="emoji"
+            [class.cae]="e.cae"
+            [style.left.%]="e.x"
+            [style.font-size.vmin]="e.tam ?? null"
+            [style.animation-duration.s]="e.seg"
+            [style.animation-delay.s]="e.retraso"
+          >
+            {{ e.e }}
+          </span>
+        }
+        @if (v) {
+          <div class="orbita">
+            @for (o of v.orbita; track $index) {
+              <span class="sat" [style.--ang]="o.ang + 'deg'">{{ o.e }}</span>
+            }
+          </div>
+          @for (c of v.confeti; track $index) {
+            <span
+              class="confeti"
+              [style.left.%]="c.x"
+              [style.--tono]="c.tono"
+              [style.animation-duration.s]="c.seg"
+              [style.animation-delay.s]="c.retraso"
+            ></span>
+          }
+        }
+      </div>
+
+      @if (v?.texto) {
+        <div class="titulo" aria-hidden="true">
+          @for (l of v!.letras; track $index) {
+            <span [style.animation-delay.s]="$index * 0.12">{{ l }}</span>
+          }
+        </div>
+        <div class="cinta" aria-hidden="true">
+          <span>{{ v!.cinta }}</span>
+        </div>
+      }
+    }
+
+    <div class="marco" [class.transparente]="sinFondo()">
+      <video
+        #video
+        class="video"
+        [class.oculto]="sinFondo()"
+        [src]="src"
+        playsinline
+        (loadedmetadata)="arrancar(video)"
+        (playing)="videos.iniciado(); analizar(video, src)"
+        (ended)="cerrar()"
+        (error)="cerrar()"
+      ></video>
+      <canvas class="video" [class.oculto]="!sinFondo()"></canvas>
+    </div>
+
+    @if (silenciado()) {
+      <div class="aviso">Toca la pantalla para activar el sonido</div>
+    }
+
+    <div class="controles">
+      <ion-button fill="solid" color="light" size="small" (click)="alternarSonido(video)">
+        <ion-icon slot="start" [name]="silenciado() ? 'volume-mute-outline' : 'volume-high-outline'" aria-hidden="true"></ion-icon>
+        {{ silenciado() ? 'Activar sonido' : 'Silenciar' }}
+      </ion-button>
+      <ion-button fill="solid" color="light" size="small" (click)="cerrar()">
+        Omitir
+        <ion-icon slot="end" name="play-skip-forward-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+}

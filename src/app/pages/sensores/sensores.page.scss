@@ -1,0 +1,132 @@
+h3 {
+  margin: 16px 0 6px;
+  font-size: 0.95rem;
+}
+
+.dato {
+  margin: 8px 0;
+
+  small {
+    color: var(--ion-color-medium-shade);
+  }
+}
+
+.aviso {
+  margin: 10px 0;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium-shade);
+
+  &.error {
+    color: var(--ion-color-danger);
+  }
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Barras de los ejes: crecen desde el centro hacia la izquierda (negativo) o la derecha (positivo) */
+.eje {
+  display: grid;
+  grid-template-columns: 20px 1fr 64px;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.eje-nombre {
+  font-weight: 700;
+}
+
+.eje-pista {
+  position: relative;
+  height: 14px;
+  border-radius: 7px;
+  background: rgba(127, 127, 127, 0.2);
+  overflow: hidden;
+}
+
+.eje-centro {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(127, 127, 127, 0.7);
+}
+
+.eje-barra {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--ion-color-primary), var(--ion-color-tertiary));
+}
+
+.eje-valor {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+}
+
+/* Nivel de burbuja */
+.nivel {
+  position: relative;
+  width: min(220px, 70vw);
+  aspect-ratio: 1;
+  margin: 8px auto;
+  border: 3px solid var(--ion-color-medium);
+  border-radius: 50%;
+  background: rgba(127, 127, 127, 0.1);
+  transition: border-color 0.2s, background 0.2s;
+
+  &.nivelado {
+    border-color: var(--ion-color-success);
+    background: rgba(45, 211, 111, 0.15);
+  }
+}
+
+.nivel-cruz {
+  position: absolute;
+  inset: 0;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    background: rgba(127, 127, 127, 0.5);
+  }
+
+  &::before {
+    left: 50%;
+    top: 10%;
+    bottom: 10%;
+    width: 1px;
+  }
+
+  &::after {
+    top: 50%;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+  }
+}
+
+.burbuja {
+  position: absolute;
+  width: 18%;
+  aspect-ratio: 1;
+  margin: -9% 0 0 -9%;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  box-shadow: 0 0 10px rgba(var(--ion-color-primary-rgb), 0.6);
+  transition: left 0.1s linear, top 0.1s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burbuja {
+    transition: none;
+  }
+}

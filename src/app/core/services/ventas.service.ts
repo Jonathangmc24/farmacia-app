@@ -8,4 +8,6 @@ import { CrudService } from './crud.service';
 @Injectable({ providedIn: 'root' })
 export class VentasService extends CrudService<Venta, DocumentoGuardar> {
   protected readonly archivo = 'ventas.php';
+  protected readonly campoId = 'id_venta';
+  protected override readonly escrituraSinConexion = false;
 }

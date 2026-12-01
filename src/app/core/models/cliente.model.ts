@@ -1,4 +1,6 @@
 export interface Cliente {
+  /** true: creado o modificado sin conexión y aún sin sincronizar */
+  pendiente?: boolean;
   id_cliente: number;
   nombre: string;
   apellido: string;

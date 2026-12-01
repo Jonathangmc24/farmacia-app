@@ -1,0 +1,33 @@
+.regla {
+  padding: 8px 0 12px;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.25);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    margin: 0 0 4px;
+    font-size: 1rem;
+  }
+}
+
+.condicion {
+  margin: 2px 0;
+  font-size: 0.9rem;
+}
+
+.motivo,
+.aviso {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--ion-color-medium-shade);
+}
+
+.error {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--ion-color-danger);
+}
